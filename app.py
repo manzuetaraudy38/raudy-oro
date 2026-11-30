@@ -1,57 +1,41 @@
 from flask import Flask
-import requests
 app = Flask(__name__)
-
-def precio(symbol):
-    url = f"https://data-api.binance.vision/api/v3/ticker/price?symbol={symbol}"
-    r = requests.get(url, timeout=10)
-    return float(r.json()['price'])
 
 @app.route('/')
 def home():
-    try:
-        oro = precio("PAXGUSDT")  # ORO
-        euro = precio("EURUSDT")  # EURO vs DOLAR
-        
-        # Tu logica, jefe: cuando uno cae, el otro sube
-        if oro < 3600 and euro > 1.08:
-            señal_oro = "COMPRAR ORO"
-            señal_euro = "ESPERAR EURO"
-            color = "green"
-            mensaje = "ORO BARATO - EURO ALTO - COMPRAR ORO"
-        elif oro > 3650 and euro < 1.08:
-            señal_oro = "VENDER ORO"
-            señal_euro = "COMPRAR EURO"
-            color = "red"
-            mensaje = "ORO CARO - EURO BARATO - COMPRAR EURO"
-        else:
-            señal_oro = "ESPERAR"
-            señal_euro = "ESPERAR"
-            color = "orange"
-            mensaje = "MERCADO EN ESPERA - NO ENTRAR TODAVIA"
+    return """
+    <body style="background:#0b0e1a;color:white;font-family:Arial;text-align:center;padding:10px">
+    <h2>🤖 ROBOT RAUDY - TE HABLA</h2>
+    <h2 id="senal" style="color:orange">ESPERANDO SEÑAL...</h2>
+    <p>🥇 ORO: <b id="oro">...</b> | 💶 EURO: <b id="euro">...</b></p>
+    <button onclick="activarVoz()" style="background:#FFD700;padding:15px 25px;border-radius:12px;font-weight:bold;font-size:18px">🔊 ACTIVAR VOZ - DALE CLICK AQUI</button>
+    <p>Temporalidad: <a href="/?tf=1">1m</a> | <a href="/?tf=5">5m</a> | <a href="/?tf=15">15m</a> | <a href="/?tf=60">1h</a> | <a href="/?tf=240">4h</a></p>
 
-        return f"""
-        <body style="background:#0a0a1a;color:white;font-family:Arial;text-align:center;padding:20px">
-        <h1>🤖 ROBOT RAUDY - ORO vs EURO</h1>
-        <h2 style="color:{color}">{mensaje}</h2>
-        <div style="display:flex;gap:15px;justify-content:center">
-          <div style="background:#1a1a2e;padding:20px;border-radius:15px;width:40%">
-            <h2>🥇 ORO - GOLD</h2>
-            <h1>${oro:.2f}</h1>
-            <h2 style="color:{color}">{señal_oro}</h2>
-          </div>
-          <div style="background:#1a1a2e;padding:20px;border-radius:15px;width:40%">
-            <h2>💶 EURO vs DOLAR</h2>
-            <h1>{euro:.5f}</h1>
-            <h2 style="color:{color}">{señal_euro}</h2>
-          </div>
-        </div>
-        <p>Cuando cae ORO, sube EURO - Cuando cae EURO, sube ORO</p>
-        <p>Actualiza la pagina para ver precio nuevo</p>
-        </body>
-        """
-    except Exception as e:
-        return f"Error: {e}"
+    <h3>💶 EURO vs DOLAR</h3>
+    <div id="tv_euro"></div>
+    <h3>🥇 ORO - GOLD</h3>
+    <div id="tv_oro"></div>
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=10000)
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+    let tf = new URLSearchParams(location.search).get('tf') || '60';
+    new TradingView.widget({autosize:true,symbol:"OANDA:EURUSD",interval:tf,timezone:"Europe/Zurich",theme:"dark",style:"1",locale:"es",container_id:"tv_euro",height:300});
+    new TradingView.widget({autosize:true,symbol:"OANDA:XAUUSD",interval:tf,timezone:"Europe/Zurich",theme:"dark",style:"1",locale:"es",container_id:"tv_oro",height:300});
+
+    let vozOn = false;
+    let ultimaSenal = "";
+    function hablar(texto){
+        if(!vozOn) return;
+        let v = new SpeechSynthesisUtterance(texto);
+        v.lang = 'es-ES';
+        speechSynthesis.speak(v);
+    }
+    function activarVoz(){
+        vozOn = true;
+        hablar("Robot Raudy activado. Te aviso cuando haya señal de compra.");
+        document.getElementById('senal').innerText = "VOZ ACTIVADA - TE AVISO JEFE";
+    }
+    async function checar(){
+        try{
+            let r1 = await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT').then(r=>r.json());
+            let
