@@ -22,16 +22,16 @@ def home():
     <button onclick="activarVoz()" style="background:#FFD700;padding:14px 20px;border-radius:12px;font-weight:bold;font-size:20px;margin:10px;border:none">ACTIVAR VOZ - DALE CLICK AQUI</button>
     <div style="font-size:18px">Temporalidad: <a href="/?tf=1" style="color:white">1m</a> | <a href="/?tf=5" style="color:white">5m</a> | <a href="/?tf=15" style="color:white">15m</a> | <a href="/?tf=60" style="color:white">1h</a> | <a href="/?tf=240" style="color:white">4h</a></div>
 
-    <h3 style="font-size:24px">GRAFICO DOLAR - DXY</h3>
-    <iframe id="f_dolar" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.html?symbol=ICE%3ADXY&interval=60&theme=dark&style=1&locale=es" style="width:100%;height:420px;border:none"></iframe>
+    <h3 style="font-size:24px">GRAFICO DOLAR</h3>
+    <div id="tv_dolar" style="height:420px"></div>
+    <h3 style="font-size:24px">GRAFICO ORO</h3>
+    <div id="tv_oro" style="height:420px"></div>
 
-    <h3 style="font-size:24px">GRAFICO ORO - XAUUSD</h3>
-    <iframe id="f_oro" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.html?symbol=OANDA%3AXAUUSD&interval=60&theme=dark&style=1&locale=es" style="width:100%;height:420px;border:none"></iframe>
-
+    <script src="https://s3.tradingview.com/tv.js"></script>
     <script>
     let tf = new URLSearchParams(location.search).get('tf') || '60';
-    document.getElementById('f_dolar').src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.html?symbol=ICE%3ADXY&interval="+tf+"&theme=dark&style=1&locale=es";
-    document.getElementById('f_oro').src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.html?symbol=OANDA%3AXAUUSD&interval="+tf+"&theme=dark&style=1&locale=es";
+    new TradingView.widget({width:"100%",height:420,symbol:"OANDA:USDJPY",interval:tf,timezone:"Europe/Zurich",theme:"dark",style:"1",locale:"es",container_id:"tv_dolar"});
+    new TradingView.widget({width:"100%",height:420,symbol:"OANDA:XAUUSD",interval:tf,timezone:"Europe/Zurich",theme:"dark",style:"1",locale:"es",container_id:"tv_oro"});
     let vozOn=false; let ultimaSenal=""; let ultimoDolar=0; let ultimoOro=0;
     function hablar(t){ if(!vozOn) return; let v=new SpeechSynthesisUtterance(t); v.lang='es-ES'; speechSynthesis.speak(v); }
     function activarVoz(){ vozOn=true; hablar("Robot Raudy activado. Te aviso cuando suba el dolar o baje el oro."); document.getElementById('senal').innerText="VOZ ACTIVADA - TE AVISO JEFE"; }
