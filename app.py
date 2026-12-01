@@ -1,64 +1,51 @@
 from flask import Flask
+import random
 app = Flask(__name__)
+
+def una_jugada():
+    bajos = random.sample(range(1, 26), 2)
+    altos = random.sample(range(26, 51), 3)
+    numeros = sorted(bajos + altos)
+    estrellas = sorted([random.randint(1, 6), random.randint(7, 12)])
+    return numeros, estrellas
 
 @app.route('/')
 def home():
-    html = '''
-    <body style="background:#0b0e1a;color:white;font-family:Arial;text-align:center;padding:8px;margin:0">
-    <h2 style="font-size:26px">ROBOT RAUDY - DOLAR Y ORO</h2>
-    <h2 id="senal" style="color:orange;font-size:24px">ESPERANDO SENAL...</h2>
-    <div style="display:flex;gap:8px;justify-content:center">
-      <div style="background:#131729;border-radius:15px;padding:12px;flex:1">
-        <div style="font-size:18px">DOLAR</div>
-        <div id="dolar" style="font-size:44px;font-weight:bold;color:#FFD700">...</div>
-        <div id="dolar_dir" style="font-size:18px">...</div>
-      </div>
-      <div style="background:#131729;border-radius:15px;padding:12px;flex:1">
-        <div style="font-size:18px">ORO</div>
-        <div id="oro" style="font-size:44px;font-weight:bold;color:#FFD700">...</div>
-        <div id="oro_dir" style="font-size:18px">...</div>
-      </div>
+    jugadas = [una_jugada() for _ in range(3)]
+    html_j = ""
+    for i, (nums, est) in enumerate(jugadas, 1):
+        html_j += f'''
+        <div style="background:#131729;border-radius:15px;padding:15px;margin:10px;border:2px solid #FFD700">
+          <div style="font-size:20px;color:#FFD700">JUGADA {i}</div>
+          <div style="font-size:30px;font-weight:bold">{ " - ".join(map(str, nums)) }</div>
+          <div style="font-size:22px;color:yellow">⭐ Estrellas: {est[0]} - {est[1]}</div>
+        </div>
+        '''
+    html = f'''
+    <body style="background:#0b0e1a;color:white;font-family:Arial;text-align:center;padding:10px">
+    <h2 style="font-size:30px">🍀 TIENDA DE RAUDY 🍀</h2>
+    <h3 style="color:#FFD700">TUS NUMEROS EUROMILLON</h3>
+
+    <div style="background:red;color:white;padding:12px;border-radius:10px;font-weight:bold;font-size:16px;margin:10px">
+    ⚠️ IMPORTANTE: Estos numeros son AL AZAR para entretenimiento. NO garantizo que ganen. La loteria es suerte. Juega con responsabilidad. Solo mayores de 18 años.
     </div>
-    <button onclick="activarVoz()" style="background:#FFD700;padding:14px 20px;border-radius:12px;font-weight:bold;font-size:20px;margin:10px;border:none">ACTIVAR VOZ - DALE CLICK AQUI</button>
-    <div style="font-size:18px">Temporalidad: <a href="/?tf=1" style="color:white">1m</a> | <a href="/?tf=5" style="color:white">5m</a> | <a href="/?tf=15" style="color:white">15m</a> | <a href="/?tf=60" style="color:white">1h</a> | <a href="/?tf=240" style="color:white">4h</a></div>
 
-    <h3 style="font-size:24px">GRAFICO DOLAR</h3>
-    <div id="tv_dolar" style="height:420px"></div>
-    <h3 style="font-size:24px">GRAFICO ORO</h3>
-    <div id="tv_oro" style="height:420px"></div>
+    {html_j}
 
-    <script src="https://s3.tradingview.com/tv.js"></script>
-    <script>
-    let tf = new URLSearchParams(location.search).get('tf') || '60';
-    new TradingView.widget({width:"100%",height:420,symbol:"OANDA:USDJPY",interval:tf,timezone:"Europe/Zurich",theme:"dark",style:"1",locale:"es",container_id:"tv_dolar"});
-    new TradingView.widget({width:"100%",height:420,symbol:"OANDA:XAUUSD",interval:tf,timezone:"Europe/Zurich",theme:"dark",style:"1",locale:"es",container_id:"tv_oro"});
-    let vozOn=false; let ultimaSenal=""; let ultimoDolar=0; let ultimoOro=0;
-    function hablar(t){ if(!vozOn) return; let v=new SpeechSynthesisUtterance(t); v.lang='es-ES'; speechSynthesis.speak(v); }
-    function activarVoz(){ vozOn=true; hablar("Robot Raudy activado. Te aviso cuando suba el dolar o baje el oro."); document.getElementById('senal').innerText="VOZ ACTIVADA - TE AVISO JEFE"; }
-    async function checar(){
-        try{
-            let r1=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT').then(r=>r.json());
-            let r2=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=EURUSDT').then(r=>r.json());
-            let oro=parseFloat(r1.price); let euro=parseFloat(r2.price); let dolar=100/euro*1.09;
-            document.getElementById('oro').innerText=oro.toFixed(2);
-            document.getElementById('dolar').innerText=dolar.toFixed(2);
-            if(ultimoOro!=0){
-              document.getElementById('oro_dir').innerText = oro>ultimoOro ? "SUBIENDO" : oro<ultimoOro ? "BAJANDO" : "IGUAL";
-              document.getElementById('dolar_dir').innerText = dolar>ultimoDolar ? "SUBIENDO" : dolar<ultimoDolar ? "BAJANDO" : "IGUAL";
-            }
-            ultimoOro=oro; ultimoDolar=dolar;
-            let senal=document.getElementById('senal'); let msg="";
-            if(oro<3600){ msg="COMPRAR ORO - ORO BAJO"; senal.style.color="lime"; senal.innerText=msg; if(ultimaSenal!=msg){ hablar("Jefe, el oro bajo. Es momento de comprar oro."); } }
-            else if(euro<1.08){ msg="DOLAR SUBIO - COMPRAR DOLAR"; senal.style.color="lime"; senal.innerText=msg; if(ultimaSenal!=msg){ hablar("Jefe, el dolar subio. Es momento de comprar dolar."); } }
-            else if(oro>3650){ msg="ORO CARO - ESPERAR"; senal.style.color="red"; senal.innerText=msg; if(ultimaSenal!=msg){ hablar("Jefe, el oro esta caro. Espera."); } }
-            else { msg="ESPERAR"; senal.style.color="orange"; senal.innerText="MERCADO EN ESPERA - NO ENTRAR"; }
-            ultimaSenal=msg;
-        }catch(e){}
-    }
-    checar(); setInterval(checar,10000);
-    </script>
+    <div style="background:#1a1f3a;padding:15px;border-radius:15px;margin:10px">
+    <h3>💰 COMO COMPRAR</h3>
+    <p style="font-size:20px">1 Jugada Personalizada = 2 CHF</p>
+    <p style="font-size:20px">3 Jugadas = 5 CHF</p>
+    <p>Paga por TWINT o Bizum y mandame el comprobante por WhatsApp, jefe.</p>
+    <a href="https://wa.me/41000000000?text=Hola%20Raudy%20quiero%20mis%20numeros%20Euromillon" style="display:inline-block;background:green;color:white;padding:15px 25px;border-radius:12px;font-weight:bold;font-size:20px;text-decoration:none">📲 PEDIR POR WHATSAPP</a>
+    <p style="font-size:13px;color:gray">Cambia el numero 41000000000 por tu numero real de WhatsApp, jefe.</p>
+    </div>
+
+    <button onclick="location.reload()" style="background:#FFD700;padding:14px 22px;border-radius:12px;font-weight:bold;font-size:20px;border:none">🎲 VER OTROS NUMEROS DEMO</button>
+    <p style="font-size:12px;color:gray;margin-top:15px">Tienda de Raudy - Numeros al azar - Juega responsablemente</p>
     </body>
     '''
     return html
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=10000)
