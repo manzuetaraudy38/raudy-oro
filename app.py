@@ -1,45 +1,50 @@
-from flask import Flask
-app = Flask(__name__)
+import streamlit as st
+import yfinance as yf
+import pandas as pd
 
-@app.route('/')
-def tienda():
-    return """
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RELOJES GINEBRA - Casio Originales</title>
-<style>
-body{font-family:Arial,sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:20px}
-h1{color:#FFD700;font-size:28px}
-.card{background:#222;border-radius:15px;padding:15px;margin:15px auto;max-width:350px}
-.price{color:#FFD700;font-size:22px;font-weight:bold}
-.old{color:#888;text-decoration:line-through}
-.btn{display:block;background:#25D366;color:#fff;padding:14px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:10px;font-size:18px}
-.top{background:#FFD700;color:#000;padding:10px;font-weight:bold;border-radius:10px}
-</style>
-</head>
-<body>
-<div class="top">🔥 CASIO NUEVOS - GENEVE 🔥</div>
-<h1>⌚ RELOJES GINEBRA 👑</h1>
-<p>Casio Originales - Nuevos con caja</p>
-<p>📍 Plainpalais / Gare Cornavin | 💳 Cash o Twint</p>
+st.set_page_config(page_title="RAUDY SEÑAL ORO", page_icon="🟡")
+st.title("🟡 RAUDY - SEÑAL DE ORO")
+st.write("Te digo CUÁNDO comprar, jefe. No antes.")
 
-<div class="card"><h2>Casio AE-1200</h2><p>Digital clasico</p><div><span class="old">75 CHF</span> <span class="price">59 CHF</span></div><a class="btn" href="https://wa.me/41767574050?text=Hola%20quiero%20el%20AE-1200">COMPRAR POR WHATSAPP</a></div>
+# 1. Buscar precio del oro
+oro = yf.download("GC=F", period="5d", interval="15m", progress=False)
+precio = float(oro['Close'].iloc[-1])
+precio_antes = float(oro['Close'].iloc[-20])
+media = float(oro['Close'].tail(20).mean())
 
-<div class="card"><h2>Casio MQ-24</h2><p>Simple y elegante</p><div><span class="old">50 CHF</span> <span class="price">39 CHF</span></div><a class="btn" href="https://wa.me/41767574050?text=Hola%20quiero%20el%20MQ-24">COMPRAR POR WHATSAPP</a></div>
+# 2. Calcular si está subiendo o bajando
+cambio = ((precio - precio_antes) / precio_antes) * 100
+minimo = float(oro['Close'].tail(20).min())
 
-<div class="card"><h2>Casio W-218H Rojo</h2><p>Deportivo - Correa roja</p><div><span class="old">75 CHF</span> <span class="price">59 CHF</span></div><a class="btn" href="https://wa.me/41767574050?text=Hola%20quiero%20el%20W-218H">COMPRAR POR WHATSAPP</a></div>
+st.metric("PRECIO ORO AHORA", f"${precio:.2f}", f"{cambio:.2f}%")
 
-<div class="card"><h2>Casio A158WEA Plata</h2><p>Vintage plateado</p><div><span class="old">85 CHF</span> <span class="price">65 CHF</span></div><a class="btn" href="https://wa.me/41767574050?text=Hola%20quiero%20el%20A158WEA">COMPRAR POR WHATSAPP</a></div>
+# 3. LA SEÑAL - 3 reglas, jefe
+st.subheader("🚦 TU SEÑAL, JEFE:")
 
-<div class="card"><h2>Casio MRW-200H</h2><p>Grande - Deportivo</p><div><span class="old">85 CHF</span> <span class="price">65 CHF</span></div><a class="btn" href="https://wa.me/41767574050?text=Hola%20quiero%20el%20MRW-200H">COMPRAR POR WHATSAPP</a></div>
+cond1 = precio > minimo + 5  # Ya se paró la caída
+cond2 = precio > media  # Ya está subiendo por encima del promedio
+cond3 = cambio > -0.5  # No está cayendo fuerte
 
-<div style="background:#FFD700;color:#000;padding:15px;border-radius:15px;max-width:350px;margin:20px auto"><h2>🔥 LOTE: 270 CHF</h2><a class="btn" href="https://wa.me/41767574050?text=Hola%20quiero%20los%205%20Casio">QUIERO LOS 5</a></div>
-</body>
-</html>
-    """
+if cond1 and cond2:
+    st.success("🟢 ¡COMPRA AHORA, JEFE! El oro se paró y empezó a subir.")
+    st.write("**¿Qué hacer?** Compra un poquito, no todo tu dinero, jefe.")
+elif cambio < -1:
+    st.error("🔴 NO COMPRES, JEFE. El oro está cayendo fuerte.")
+    st.write("**¿Qué hacer?** Quédate quieto, guarda tu plata, jefe.")
+else:
+    st.warning("🟡 ESPERA, JEFE. Todavía no está claro.")
+    st.write("**¿Qué hacer?** No hagas nada. Espera la luz verde, jefe.")
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=10000)
+st.divider()
+st.write(f"Precio mínimo reciente: ${minimo:.2f}")
+st.write(f"Promedio: ${media:.2f}")
+st.write("Si el precio está por encima del promedio = bueno para comprar, jefe.")
+
+# 4. Para tu negocio en la calle, jefe
+st.divider()
+st.subheader("💰 PARA TU NEGOCIO EN CHF, JEFE")
+gramo_24k = (precio / 31.1035) * 0.88
+st.write(f"**24K:** {gramo_24k:.2f} CHF / gramo - Tú compra a {gramo_24k*0.75:.2f} CHF")
+st.write(f"**18K:** {gramo_24k*0.75:.2f} CHF / gramo")
+st.write(f"**14K:** {gramo_24k*0.583:.2f} CHF / gramo")
+st.caption("Así sabes cuánto pagarle al cliente, jefe, sin que te engañen.")
