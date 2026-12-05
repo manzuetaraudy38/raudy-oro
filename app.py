@@ -7,82 +7,105 @@ def home():
     <!DOCTYPE html>
     <html lang="es">
     <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BENJI SHOP - Como Temu - 316L Suiza</title>
+    <title>BENJI SHOP - 316L Suiza</title>
     <style>
       *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-      body{background:#f5f5f5}
+      body{background:#f5f5f5;padding-bottom:90px}
       .topbar{background:#000;color:#fff;text-align:center;padding:8px;font-size:13px}
       .topbar b{color:#ffde00}
-      header{background:#ff3b30;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
-      header h1{font-size:22px}
+      header{background:#ff3b30;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+      header h1{font-size:20px}
+      #cartBtn{background:#fff;color:#ff3b30;border:none;padding:8px 12px;border-radius:20px;font-weight:bold;cursor:pointer}
       .search{background:#fff;border-radius:20px;padding:8px 15px;color:#999;font-size:13px;margin:10px}
       .banner{background:linear-gradient(90deg,#ff3b30,#ff6a00);color:#fff;padding:20px;text-align:center}
-      .banner h2{font-size:26px}
-      .banner p{margin:5px 0}
+      .banner h2{font-size:24px}
       .timer{background:#000;color:#ffde00;display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;margin-top:10px}
       .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
       .card{background:#fff;border-radius:12px;overflow:hidden;padding-bottom:10px}
       .card img{width:100%;height:150px;object-fit:cover;background:#eee}
-      .card h3{font-size:14px;padding:8px 8px 0;text-align:left}
-      .card p{font-size:11px;color:#888;padding:0 8px;text-align:left}
-      .price{padding:5px 8px;text-align:left}
-      .now{color:#ff3b30;font-size:19px;font-weight:bold}
+      .card h3{font-size:14px;padding:8px 8px 0}
+      .card p{font-size:11px;color:#888;padding:0 8px}
+      .price{padding:5px 8px}
+      .now{color:#ff3b30;font-size:18px;font-weight:bold}
       .old{color:#999;text-decoration:line-through;font-size:12px}
-      .off{background:#ff3b30;color:#fff;font-size:11px;padding:2px 5px;border-radius:5px;margin-left:5px}
-      .sold{font-size:11px;color:#ff6a00;padding:0 8px;text-align:left}
-      .btn{display:block;background:#ff3b30;color:#fff;text-align:center;margin:8px;padding:10px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:14px}
-      .free{font-size:11px;color:green;text-align:center}
+      .off{background:#ff3b30;color:#fff;font-size:11px;padding:2px 5px;border-radius:5px}
+      .btn{display:block;background:#ff3b30;color:#fff;text-align:center;margin:8px;padding:10px;border-radius:20px;text-decoration:none;font-weight:bold;font-size:13px;border:none;cursor:pointer;width:calc(100% - 16px)}
+      .btn-add{background:#ffde00;color:#000}
+      .cart-box{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:3px solid #ff3b30;padding:12px;z-index:100;display:none}
+      .cart-box b{font-size:15px}
       footer{background:#fff;padding:20px;text-align:center;font-size:12px;color:#888}
     </style></head>
     <body>
-    <div class="topbar">🔥 <b>OFERTA FLASH</b> - Solo hoy - Envio GRATIS en toda Suiza 🇨🇭</div>
-    <header><h1>BENJI SHOP 👑</h1><span>🛒 0</span></header>
+    <div class="topbar">🔥 <b>OFERTA FLASH</b> - Solo hoy - Envio GRATIS 🇨🇭</div>
+    <header><h1>BENJI SHOP 👑</h1><button id="cartBtn" onclick="verCarrito()">🛒 <span id="cartCount">0</span></button></header>
     <div class="search">🔍 Buscar: cadena 316L, brazalete, cruz...</div>
-    <div class="banner"><h2>¡LIQUIDACIÓN 316L!</h2><p>Hasta -55% HOY | Acero Quirúrgico que NO se pone negro</p><div class="timer">⏰ TERMINA EN: 04 : 59 : 32</div></div>
+    <div class="banner"><h2>¡LIQUIDACIÓN 316L!</h2><p>Hasta -55% HOY | No se pone negro</p><div class="timer">⏰ TERMINA EN: 04 : 59 : 32</div></div>
 
     <div class="grid">
       <div class="card">
         <img src="https://via.placeholder.com/300x300/FFD700/000?text=CADENA+CUBANA">
-        <h3>Cadena Cubana Dorada 316L 55cm</h3>
-        <p>⭐ 4.9 | +2,300 vendidos</p>
-        <div class="price"><span class="now">29.90 CHF</span> <span class="old">59.90 CHF</span> <span class="off">-50%</span></div>
-        <div class="sold">🔥 Casi agotado - quedan 7</div>
-        <a class="btn" href="https://wa.me/41780000000?text=Quiero%20Cadena%20Cubana%2029.90">¡COMPRAR YA!</a>
-        <div class="free">✅ Envío GRATIS</div>
+        <h3>Cadena Cubana Dorada 316L 55cm</h3><p>⭐ 4.9 | +2,300 vendidos</p>
+        <div class="price"><span class="now">29.90 CHF</span> <span class="old">59.90</span> <span class="off">-50%</span></div>
+        <button class="btn btn-add" onclick="add('Cadena Cubana Dorada',29.90)">+ AÑADIR AL CARRITO</button>
+        <button class="btn" onclick="comprarSolo('Cadena Cubana Dorada',29.90)">¡COMPRAR YA!</button>
       </div>
-
       <div class="card">
         <img src="https://via.placeholder.com/300x300/C0C0C0/000?text=CRUZ+CRISTAL">
-        <h3>Cruz Cristal 316L Plateada</h3>
-        <p>⭐ 5.0 | +1,800 vendidos</p>
-        <div class="price"><span class="now">24.90 CHF</span> <span class="old">49.90 CHF</span> <span class="off">-50%</span></div>
-        <div class="sold">🔥 Casi agotado - quedan 5</div>
-        <a class="btn" href="https://wa.me/41780000000?text=Quiero%20Cruz%20Cristal%2024.90">¡COMPRAR YA!</a>
-        <div class="free">✅ Envío GRATIS</div>
+        <h3>Cruz Cristal 316L Plateada</h3><p>⭐ 5.0 | +1,800 vendidos</p>
+        <div class="price"><span class="now">24.90 CHF</span> <span class="old">49.90</span> <span class="off">-50%</span></div>
+        <button class="btn btn-add" onclick="add('Cruz Cristal 316L',24.90)">+ AÑADIR AL CARRITO</button>
+        <button class="btn" onclick="comprarSolo('Cruz Cristal 316L',24.90)">¡COMPRAR YA!</button>
       </div>
-
       <div class="card">
         <img src="https://via.placeholder.com/300x300/FFD700/000?text=BRAZALETE">
-        <h3>Brazalete Cubano 316L</h3>
-        <p>⭐ 4.8 | +1,200 vendidos</p>
-        <div class="price"><span class="now">22.90 CHF</span> <span class="old">44.90 CHF</span> <span class="off">-49%</span></div>
-        <div class="sold">🔥 Casi agotado - quedan 9</div>
-        <a class="btn" href="https://wa.me/41780000000?text=Quiero%20Brazalete%2022.90">¡COMPRAR YA!</a>
-        <div class="free">✅ Envío GRATIS</div>
+        <h3>Brazalete Cubano 316L</h3><p>⭐ 4.8 | +1,200 vendidos</p>
+        <div class="price"><span class="now">22.90 CHF</span> <span class="old">44.90</span> <span class="off">-49%</span></div>
+        <button class="btn btn-add" onclick="add('Brazalete Cubano 316L',22.90)">+ AÑADIR AL CARRITO</button>
+        <button class="btn" onclick="comprarSolo('Brazalete Cubano 316L',22.90)">¡COMPRAR YA!</button>
       </div>
-
       <div class="card">
         <img src="https://via.placeholder.com/300x300/000/FFD700?text=PACK+X3">
-        <h3>PACK X3: Cadena + Brazalete + Cruz</h3>
-        <p>⭐ 5.0 | +900 vendidos</p>
-        <div class="price"><span class="now">59.90 CHF</span> <span class="old">129 CHF</span> <span class="off">-54%</span></div>
-        <div class="sold">⭐ EL MÁS VENDIDO</div>
-        <a class="btn" href="https://wa.me/41780000000?text=Quiero%20PACK%20X3%2059.90">¡COMPRAR YA!</a>
-        <div class="free">✅ Envío GRATIS + REGALO</div>
+        <h3>PACK X3: Cadena + Brazalete + Cruz</h3><p>⭐ 5.0 | +900 vendidos</p>
+        <div class="price"><span class="now">59.90 CHF</span> <span class="old">129</span> <span class="off">-54%</span></div>
+        <button class="btn btn-add" onclick="add('PACK X3 Completo',59.90)">+ AÑADIR AL CARRITO</button>
+        <button class="btn" onclick="comprarSolo('PACK X3 Completo',59.90)">¡COMPRAR YA!</button>
       </div>
     </div>
 
-    <footer><p>BENJI SHOP - Ginebra, Suiza 🇨🇭<br>Pago: Twint / Efectivo / Transferencia<br>Devolución en 7 días si no te gusta</p></footer>
+    <div class="cart-box" id="cartBox">
+      <b>🛒 Tu Carrito:</b><div id="cartItems" style="font-size:13px;margin:6px 0"></div>
+      <b>Total: <span id="cartTotal">0.00</span> CHF - Envío GRATIS</b><br>
+      <button class="btn" style="background:#25D366" onclick="pedirWhatsApp()">📲 PEDIR POR WHATSAPP - 076 757 40 50</button>
+      <button class="btn" style="background:#888" onclick="vaciar()">Vaciar carrito</button>
+    </div>
+
+    <footer><p>BENJI SHOP - Ginebra, Suiza 🇨🇭<br>WhatsApp: 076 757 40 50<br>Pago: Twint / Efectivo / Transferencia</p></footer>
+
+    <script>
+      let cart = [];
+      function add(nombre, precio){ cart.push({nombre, precio}); actualizar(); alert(nombre + ' añadido ✅'); }
+      function actualizar(){
+        document.getElementById('cartCount').innerText = cart.length;
+        let total = 0; let html = '';
+        cart.forEach((item, i)=>{ total += item.precio; html += (i+1)+'. '+item.nombre+' - '+item.precio.toFixed(2)+' CHF<br>'; });
+        document.getElementById('cartItems').innerHTML = html || 'Carrito vacío';
+        document.getElementById('cartTotal').innerText = total.toFixed(2);
+        if(cart.length>0){ document.getElementById('cartBox').style.display='block'; }
+      }
+      function verCarrito(){ document.getElementById('cartBox').style.display='block'; window.scrollTo(0, document.body.scrollHeight); }
+      function vaciar(){ cart=[]; actualizar(); document.getElementById('cartBox').style.display='none'; }
+      function comprarSolo(nombre, precio){
+        let msg = encodeURIComponent('Hola Benji! Quiero comprar: ' + nombre + ' - ' + precio + ' CHF');
+        window.open('https://wa.me/41767574050?text=' + msg, '_blank');
+      }
+      function pedirWhatsApp(){
+        if(cart.length==0){ alert('Carrito vacío, jefe!'); return; }
+        let total = 0; let texto = 'Hola Benji! Quiero pedir:%0A';
+        cart.forEach((item,i)=>{ total += item.precio; texto += (i+1)+'. '+item.nombre+' - '+item.precio.toFixed(2)+' CHF%0A'; });
+        texto += 'Total: '+total.toFixed(2)+' CHF - Envio GRATIS';
+        window.open('https://wa.me/41767574050?text=' + encodeURIComponent(texto), '_blank');
+      }
+    </script>
     </body></html>
     """
 
