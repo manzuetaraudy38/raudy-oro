@@ -1,35 +1,77 @@
-import os
-from flask import Flask
-app = Flask(__name__)
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBOT RAUDY - Anuncios</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
+h1{color:gold}
+button{background:gold;color:#000;border:none;padding:15px 25px;font-size:18px;border-radius:10px;font-weight:bold;margin:10px}
+#anuncio{background:#222;padding:20px;border-radius:15px;margin-top:20px;font-size:18px;min-height:100px;border:2px solid gold}
+input{padding:10px;font-size:16px;width:80%;margin:5px;border-radius:8px;border:none}
+.caja{background:#222;padding:15px;border-radius:15px;margin-top:20px}
+</style>
+</head>
+<body>
 
-@app.route("/")
-def home():
-    html = "<html><head><meta name='viewport' content='width=device-width, initial-scale=1'>"
-    html += "<style>body{font-family:Arial; padding:15px;} .caja{border:2px solid #000; padding:15px; border-radius:15px; margin-bottom:15px;}</style>"
-    html += "</head><body>"
-    html += "<h1>ORO JEFE - 5 MIN EN VIVO</h1>"
-    html += "<div class='caja' style='background:#ffeaa7;'>"
-    html += "<h2>COMO LEER, JEFE:</h2>"
-    html += "<p><b>Linea VERDE arriba de ROJA = COMPRA, jefe.</b></p>"
-    html += "<p><b>Linea VERDE abajo de ROJA = VENTA, jefe.</b></p>"
-    html += "<p><b>RSI abajo de 30 = BARATO, COMPRA, jefe.</b></p>"
-    html += "<p><b>RSI arriba de 70 = CARO, VENDE, jefe.</b></p>"
-    html += "<h3>COMPRA EN BOLSA SI BAJA A: 3640 - 3650 USD</h3>"
-    html += "<h3>NO COMPRES A 3665 USD - ESPERA, JEFE</h3>"
-    html += "<h3>COMPRA EN RD A: 2800 - 3500 DOP / gramo 14K</h3>"
-    html += "</div>"
-    html += "<div id='tradingview_oro'></div>"
-    html += "<script type='text/javascript' src='https://s3.tradingview.com/tv.js'></script>"
-    html += "<script type='text/javascript'>"
-    html += "new TradingView.widget({width:'100%', height:500, symbol:'OANDA:XAUUSD', interval:'5', timezone:'Europe/Zurich', theme:'light', style:'1', locale:'es', toolbar_bg:'#f1f3f6', enable_publishing:false, container_id:'tradingview_oro'});"
-    html += "</script>"
-    html += "</body></html>"
-    return html
+<h1>👑 ROBOT RAUDY 👑</h1>
+<p>Tu robot para generar anuncios, jefe</p>
 
-@app.route("/health")
-def health():
-    return "OK"
+<button onclick="generar()">🤖 GENERAR ANUNCIO</button>
+<button onclick="copiar()">📋 COPIAR</button>
 
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+<div id="anuncio">Pulsa GENERAR, jefe...</div>
+
+<div class="caja">
+<h3>💰 CALCULADORA DE GANANCIA, JEFE</h3>
+<p>¿A cuánto vendes, jefe?</p>
+<input id="venta" type="number" value="39.90">
+<p>¿Cuántas vendiste, jefe?</p>
+<input id="cant" type="number" value="1">
+<button onclick="calcular()">CALCULAR GANANCIA</button>
+<p id="resultado"></p>
+</div>
+
+<script>
+const anuncios = [
+"¿Viste la cadena que usan los artistas, jefe? Yo la tengo en 39,90 CHF, jefe. Bañada en oro 18K, jefe. No se pone negra, jefe. Pide por WhatsApp, jefe.",
+"Jefe, solo me quedan 6, jefe. Cadena cubana 20 pulgadas, jefe. 39,90 CHF, jefe. Entrega en Suiza, jefe. Escríbeme YA, jefe.",
+"Mira cómo brilla, jefe. Acero inoxidable, jefe. Bañada en oro, jefe. No es de plástico, jefe. 39,90 CHF, jefe.",
+"👑 CADENA CUBANA ORO 18K 👑 20 pulgadas - La que usan los artistas. 39,90 CHF - Envío en toda Suiza. 📲 Pide por WhatsApp",
+"¿Quieres verte duro, jefe? ⛓️ Cadena bañada en oro 18K. No se pela. No se pone negra. 39,90 CHF. ¡Quedan pocas!",
+"Jefe, llegó la cadena 👑 39,90 CHF. ¿La quieres? Escríbeme.",
+"6 cadenas nada más, jefe. 39,90 CHF. ¿Te aparto una?",
+"Sí, jefe. 39,90 CHF, jefe. Es bañada en oro 18K, jefe. No es de las baratas que se ponen negras, jefe. ¿Te la aparto?",
+"Jefe, tengo la de 20 pulgadas, jefe. La que se ve dura, jefe. 39,90 CHF, jefe. Si me pagas hoy por TWINT, jefe, te la aparto YA, jefe.",
+"🔥 OFERTA DE HOY, JEFE 🔥 Cadena cubana 18K - 39,90 CHF. Solo hoy, jefe. Mañana sube, jefe. Escríbeme."
+];
+
+function generar(){
+  let i = Math.floor(Math.random()*anuncios.length);
+  document.getElementById('anuncio').innerText = anuncios[i];
+}
+function copiar(){
+  let texto = document.getElementById('anuncio').innerText;
+  navigator.clipboard.writeText(texto);
+  alert('¡Copiado, jefe! Pégalo en TikTok, jefe.');
+}
+function calcular(){
+  let venta = parseFloat(document.getElementById('venta').value);
+  let cant = parseFloat(document.getElementById('cant').value);
+  let costo = 11.09; // lo que te cuesta cada cadena con envío, jefe
+  let ingreso = venta * cant;
+  let gasto = costo * cant;
+  let ganancia = ingreso - gasto;
+  let ahorro = ganancia * 0.10;
+  document.getElementById('resultado').innerHTML = 
+  "Vendiste: " + ingreso.toFixed(2) + " CHF<br>" +
+  "Te costó: " + gasto.toFixed(2) + " CHF<br>" +
+  "👑 GANASTE: " + ganancia.toFixed(2) + " CHF, jefe<br>" +
+  "💰 Guarda para tu futuro: " + ahorro.toFixed(2) + " CHF, jefe";
+}
+generar();
+</script>
+
+</body>
+</html>
