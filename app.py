@@ -48,11 +48,31 @@ premios.forEach((texto,i)=>{
   ruleta.appendChild(div);
 });
 
+// TRUCO SECRETO DEL JEFE: ?reset=jefe
+if(window.location.search.includes("reset=jefe")){
+  localStorage.removeItem("raudy_intentos");
+  localStorage.removeItem("raudy_bloqueo");
+  localStorage.removeItem("raudy_ganado");
+}
+
 let intentos = parseInt(localStorage.getItem("raudy_intentos") || "0");
 let bloqueoHasta = parseInt(localStorage.getItem("raudy_bloqueo") || "0");
+let yaGano = localStorage.getItem("raudy_ganado") === "1";
 let reloj = null;
 
+function botonWhatsApp(){
+  const mensaje=encodeURIComponent("Jefe, gane la ruleta de Raudy Oro, salio el 19. Quiero mi cadena a 19 CHF en vez de 39 CHF");
+  return "<a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Reclamar por WhatsApp, jefe</a>";
+}
+
 function actualizar(){
+  if(yaGano){
+    boton.disabled = true;
+    boton.textContent = "YA GANASTE, JEFE";
+    document.getElementById("intentos").innerHTML = "Ya ganaste tu cadena, jefe";
+    document.getElementById("resultado").innerHTML = "GANASTE, JEFE. Salio el 19<br>Tu cadena a 19 CHF, jefe<br>" + botonWhatsApp();
+    return;
+  }
   const ahora = Date.now();
   if(bloqueoHasta > ahora){
     boton.disabled = true;
@@ -107,7 +127,7 @@ function hablar(texto){
 
 let girando=false, rotacion=0, primeraVez=true;
 function girar(){
-  if(girando || boton.disabled) return;
+  if(girando || boton.disabled || yaGano) return;
   girando=true; boton.disabled=true;
   intentos++;
   localStorage.setItem("raudy_intentos", intentos);
@@ -125,21 +145,22 @@ function girar(){
   setTimeout(()=>{
     girando=false;
     if(indice===6){
+      yaGano = true;
+      localStorage.setItem("raudy_ganado","1");
       sonidoGana();
       hablar("Ganaste, jefe. Salio el diecinueve, jefe. Tu cadena a diecinueve francos en vez de treinta y nueve, jefe. Toca el boton verde y escribeme por WhatsApp, jefe.");
-      const mensaje=encodeURIComponent("Jefe, gane la ruleta de Raudy Oro, salio el 19. Quiero mi cadena a 19 CHF en vez de 39 CHF");
-      document.getElementById("resultado").innerHTML="GANASTE, JEFE. Salio el 19<br><a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Reclamar por WhatsApp, jefe</a>";
+      actualizar();
     } else {
       sonidoPierde();
       hablar("Casi, jefe. Salio el "+premios[indice]+", jefe.");
       document.getElementById("resultado").innerHTML="Salio el "+premios[indice]+", jefe. Casi, jefe.";
+      if(intentos >= MAX_INTENTOS){
+        bloqueoHasta = Date.now() + ESPERA;
+        localStorage.setItem("raudy_bloqueo", bloqueoHasta);
+        setTimeout(()=>hablar("Se acabaron tus cinco oportunidades, jefe. Espera cinco minutos, jefe, y te doy cinco mas, jefe."), 1500);
+      }
+      actualizar();
     }
-    if(intentos >= MAX_INTENTOS && indice !== 6){
-      bloqueoHasta = Date.now() + ESPERA;
-      localStorage.setItem("raudy_bloqueo", bloqueoHasta);
-      setTimeout(()=>hablar("Se acabaron tus cinco oportunidades, jefe. Espera cinco minutos, jefe, y te doy cinco mas, jefe."), 1500);
-    }
-    actualizar();
   },4600);
 }
 actualizar();
