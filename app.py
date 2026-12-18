@@ -41,6 +41,7 @@ const MI_WHATSAPP = "41767574050";
 const MI_PAYPAL = "https://www.paypal.me/RaudyManzueta/19CHF";
 const MAX_INTENTOS = 5;
 const ESPERA = 5 * 60 * 1000;
+const ESPERA_GANADOR = 30 * 60 * 1000;
 const premios = ["5","10","CASI","50","10","CASI","19 GANA","5"];
 const ruleta = document.getElementById("ruleta");
 const boton = document.getElementById("boton");
@@ -58,7 +59,8 @@ if(window.location.search.includes("reset=jefe")){
 }
 let intentos = parseInt(localStorage.getItem("raudy_intentos") || "0");
 let bloqueoHasta = parseInt(localStorage.getItem("raudy_bloqueo") || "0");
-let yaGano = localStorage.getItem("raudy_ganado") === "1";
+let ganoHasta = parseInt(localStorage.getItem("raudy_ganado") || "0");
+if(ganoHasta === 1) ganoHasta = 0;
 let reloj = null;
 function botonesGanador(){
   const mensaje=encodeURIComponent("Hola, gane la ruleta de Raudy Oro, salio el 19. Ya pague 19 CHF por PayPal. Quiero mi cadena");
@@ -66,13 +68,24 @@ function botonesGanador(){
          "<a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Enviar comprobante por WhatsApp</a>";
 }
 function actualizar(){
-  if(yaGano){
+  const ahora=Date.now();
+  if(ganoHasta>ahora){
     boton.disabled=true; boton.textContent="YA GANASTE";
+    const falta=Math.ceil((ganoHasta-ahora)/1000);
+    const min=Math.floor(falta/60), seg=falta%60;
     document.getElementById("intentos").innerHTML="Ya ganaste tu cadena";
-    document.getElementById("resultado").innerHTML="GANASTE. Salio el 19<br>Tu cadena a 19 CHF<br>"+botonesGanador();
+    document.getElementById("resultado").innerHTML="GANASTE. Salio el 19<br>Tu cadena a 19 CHF<br>"+botonesGanador()+"<br>Podras jugar otra vez en "+min+":"+(seg<10?"0":"")+seg;
+    if(!reloj) reloj=setInterval(actualizar,1000);
     return;
   }
-  const ahora=Date.now();
+  if(ganoHasta!==0){
+    ganoHasta=0; intentos=0; bloqueoHasta=0;
+    localStorage.removeItem("raudy_ganado");
+    localStorage.setItem("raudy_intentos","0");
+    localStorage.setItem("raudy_bloqueo","0");
+    document.getElementById("resultado").innerHTML="Ya pasaron 30 minutos. Tienes 5 oportunidades nuevas";
+    hablar("Ya pasaron treinta minutos. Puedes jugar y ganar otra vez.");
+  }
   if(bloqueoHasta>ahora){
     boton.disabled=true;
     const falta=Math.ceil((bloqueoHasta-ahora)/1000);
@@ -138,7 +151,7 @@ function hablar(texto){
 }
 let girando=false,rotacion=0,primeraVez=true;
 function girar(){
-  if(girando||boton.disabled||yaGano) return;
+  if(girando||boton.disabled||ganoHasta>Date.now()) return;
   if(!musicaOn) toggleMusica();
   girando=true;boton.disabled=true;
   intentos++;localStorage.setItem("raudy_intentos",intentos);
@@ -153,9 +166,10 @@ function girar(){
   setTimeout(()=>{
     girando=false;
     if(indice===6){
-      yaGano=true;localStorage.setItem("raudy_ganado","1");
+      ganoHasta=Date.now()+ESPERA_GANADOR;
+      localStorage.setItem("raudy_ganado",ganoHasta);
       sonidoGana();
-      hablar("Ganaste. Salio el diecinueve. Tu cadena a diecinueve francos en vez de treinta y nueve. Paga con PayPal y enviame el comprobante por WhatsApp.");
+      hablar("Ganaste. Salio el diecinueve. Tu cadena a diecinueve francos en vez de treinta y nueve. Paga con PayPal y enviame el comprobante por WhatsApp. En treinta minutos puedes ganar otra vez.");
       actualizar();
     } else {
       sonidoPierde();
