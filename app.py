@@ -15,7 +15,8 @@ h1{color:gold;font-size:32px;margin-bottom:5px}
 #flecha{font-size:45px;color:gold}
 #contenedor{position:relative;width:320px;height:320px;margin:10px auto}
 #ruleta{width:320px;height:320px;border-radius:50%;border:10px solid gold;transition:transform 4.5s cubic-bezier(.12,.8,.08,1);background:conic-gradient(#c0392b 0deg 45deg,#222 45deg 90deg,#f39c12 90deg 135deg,#222 135deg 180deg,#c0392b 180deg 225deg,#222 225deg 270deg,#27ae60 270deg 315deg,#222 315deg 360deg);position:relative}
-.numero{position:absolute;left:50%;top:50%;font-weight:bold;font-size:20px;transform-origin:0 0}
+.numero{position:absolute;left:50%;top:50%;width:76px;margin-left:-38px;text-align:center;font-weight:bold;font-size:13px;line-height:1.1;transform-origin:38px 0}
+.numero span{font-size:30px;display:block}
 #centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:gold;color:#000;width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:28px;border:4px solid #fff;z-index:2}
 button{background:gold;color:#000;border:0;padding:18px 45px;font-size:24px;font-weight:bold;border-radius:40px;cursor:pointer}
 button:disabled{background:#555;color:#aaa}
@@ -24,7 +25,6 @@ button:disabled{background:#555;color:#aaa}
 #intentos{font-size:20px;color:gold;font-weight:bold}
 .whatsapp{display:block;background:#25D366;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
 .paypal{display:block;background:#0070BA;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
-.precio29{color:gold;font-size:42px}
 </style>
 </head>
 <body>
@@ -40,18 +40,27 @@ button:disabled{background:#555;color:#aaa}
 <script>
 const MI_WHATSAPP = "41767574050";
 const MI_PAYPAL = "https://www.paypal.me/RaudyManzueta/19CHF";
-const MI_PAYPAL_29 = "https://www.paypal.me/RaudyManzueta/29CHF";
 const MAX_INTENTOS = 5;
 const ESPERA = 5 * 60 * 1000;
 const ESPERA_GANADOR = 30 * 60 * 1000;
-const premios = ["5","10","CASI","50","10","CASI","19 GANA","5"];
+const premios = [
+  "<span>&#9939;</span>CADENA",
+  "<span>&#128141;</span>ANILLO",
+  "<span>&#128293;</span>CASI",
+  "<span>&#8986;</span>RELOJ",
+  "<span>&#128�;</span>GUILLO",
+  "<span>&#128293;</span>CASI",
+  "<span>&#127942;</span>19 GANA",
+  "<span>&#128142;</span>ARETE"
+];
+const nombres = ["la cadena","el anillo","casi","el reloj","el guillo","casi","el diecinueve","el arete"];
 const ruleta = document.getElementById("ruleta");
 const boton = document.getElementById("boton");
 premios.forEach((texto,i)=>{
   const div=document.createElement("div");
-  div.className="numero"; div.textContent=texto;
+  div.className="numero"; div.innerHTML=texto;
   const angulo=i*45+22.5;
-  div.style.transform="rotate("+angulo+"deg) translate(105px,-50%) rotate(90deg)";
+  div.style.transform="rotate("+(angulo-90)+"deg) translate(105px,-50%) rotate(90deg)";
   ruleta.appendChild(div);
 });
 if(window.location.search.includes("reset=jefe")){
@@ -69,10 +78,11 @@ function botonesGanador(){
   return "<a class='paypal' href='"+MI_PAYPAL+"' target='_blank'>Pagar 19 CHF con PayPal</a>" +
          "<a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Enviar comprobante por WhatsApp</a>";
 }
-function botonesConsolacion(){
-  const mensaje=encodeURIComponent("Hola, no gane en la ruleta de Raudy Oro, quiero mi cadena a 29 CHF");
-  return "<br>No salio el 19<br>Pero solo por hoy tu cadena te queda a<br><span class='precio29'>29 CHF</span>" +
-         "<a class='paypal' href='"+MI_PAYPAL_29+"' target='_blank'>Pagar 29 CHF con PayPal</a>" +
+function botonConsolacion(){
+  const mensaje=encodeURIComponent("Hola, no gane en la ruleta de Raudy Oro. Quiero mi cadena a 29 CHF");
+  return "<br><span style='color:gold'>No salio el 19</span><br>" +
+         "Pero solo por hoy tu cadena te queda a<br>" +
+         "<span style='color:gold;font-size:42px'>29 CHF</span>" +
          "<a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Pedir por WhatsApp</a>";
 }
 function actualizar(){
@@ -99,7 +109,7 @@ function actualizar(){
     const falta=Math.ceil((bloqueoHasta-ahora)/1000);
     const min=Math.floor(falta/60), seg=falta%60;
     document.getElementById("intentos").innerHTML="Se acabaron tus 5 oportunidades";
-    document.getElementById("resultado").innerHTML=botonesConsolacion()+"<br>O espera: "+min+":"+(seg<10?"0":"")+seg+"<br>y tienes 5 oportunidades mas";
+    document.getElementById("resultado").innerHTML=botonConsolacion()+"<br>Espera: "+min+":"+(seg<10?"0":"")+seg+"<br>y tienes 5 oportunidades mas";
     boton.textContent="ESPERA";
     if(!reloj) reloj=setInterval(actualizar,1000);
   } else {
@@ -181,12 +191,13 @@ function girar(){
       actualizar();
     } else {
       sonidoPierde();
-      hablar("Casi. Salio el "+premios[indice]+".");
-      document.getElementById("resultado").innerHTML="Salio el "+premios[indice]+". Casi.";
       if(intentos>=MAX_INTENTOS){
         bloqueoHasta=Date.now()+ESPERA;
         localStorage.setItem("raudy_bloqueo",bloqueoHasta);
-        setTimeout(()=>hablar("Se acabaron tus cinco oportunidades. No salio el diecinueve, pero solo por hoy tu cadena te queda a veintinueve francos. Pidela por WhatsApp o espera cinco minutos y tienes cinco oportunidades mas."),1500);
+        hablar("No salio el diecinueve. Pero solo por hoy tu cadena te queda a veintinueve francos. Pídela por WhatsApp.");
+      } else {
+        hablar("Casi. Salio "+nombres[indice]+".");
+        document.getElementById("resultado").innerHTML="Salio "+nombres[indice]+". Casi.";
       }
       actualizar();
     }
