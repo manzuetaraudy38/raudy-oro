@@ -10,17 +10,23 @@ HTML = """
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Raudy Oro - Ruleta</title>
 <style>
-body{background:#0d0d0d;color:#fff;text-align:center;font-family:Arial;padding:20px;margin:0}
-h1{color:gold;font-size:32px;margin-bottom:5px}
-#flecha{font-size:45px;color:gold}
-#contenedor{position:relative;width:320px;height:320px;margin:10px auto}
-#ruleta{width:320px;height:320px;border-radius:50%;border:10px solid gold;transition:transform 4.5s cubic-bezier(.12,.8,.08,1);background:conic-gradient(#c0392b 0deg 45deg,#222 45deg 90deg,#f39c12 90deg 135deg,#222 135deg 180deg,#c0392b 180deg 225deg,#222 225deg 270deg,#27ae60 270deg 315deg,#222 315deg 360deg);position:relative}
-.numero{position:absolute;left:50%;top:50%;width:76px;margin-left:-38px;text-align:center;font-weight:bold;font-size:13px;line-height:1.1;transform-origin:38px 0}
-.numero span{font-size:30px;display:block}
-#centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:gold;color:#000;width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:28px;border:4px solid #fff;z-index:2}
-button{background:gold;color:#000;border:0;padding:18px 45px;font-size:24px;font-weight:bold;border-radius:40px;cursor:pointer}
-button:disabled{background:#555;color:#aaa}
-#musica{background:#222;color:gold;border:2px solid gold;padding:10px 25px;font-size:16px;margin-bottom:10px}
+body{background:#0d0d0d;color:#fff;text-align:center;font-family:Arial;padding:20px;margin:0;overflow-x:hidden}
+h1{color:gold;font-size:34px;margin-bottom:5px;text-shadow:0 0 10px gold,0 0 25px orange;animation:brillo 1s infinite alternate}
+@keyframes brillo{from{text-shadow:0 0 8px gold}to{text-shadow:0 0 22px gold,0 0 40px orange}}
+#flecha{font-size:45px;color:gold;text-shadow:0 0 15px gold}
+#contenedor{position:relative;width:320px;height:320px;margin:28px auto}
+#luces{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bombillo{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff7ae;box-shadow:0 0 12px 5px gold;animation:parpadeo .45s infinite alternate}
+.bombillo:nth-child(even){background:#ff5a5a;box-shadow:0 0 12px 5px red;animation-delay:.22s}
+@keyframes parpadeo{from{opacity:.25;transform:scale(.75)}to{opacity:1;transform:scale(1.2)}}
+#contenedor.girando .bombillo{animation-duration:.12s}
+#ruleta{width:320px;height:320px;border-radius:50%;border:10px solid gold;box-shadow:0 0 35px gold;transition:transform 4.5s cubic-bezier(.12,.8,.08,1);background:conic-gradient(#c0392b 0deg 45deg,#222 45deg 90deg,#f39c12 90deg 135deg,#222 135deg 180deg,#c0392b 180deg 225deg,#222 225deg 270deg,#27ae60 270deg 315deg,#222 315deg 360deg);position:relative;box-sizing:border-box}
+.numero{position:absolute;left:50%;top:50%;width:84px;margin-left:-42px;text-align:center;font-weight:bold;font-size:15px;line-height:1.1;transform-origin:42px 0}
+.numero span{font-size:44px;display:block}
+#centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:gold;color:#000;width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:28px;border:4px solid #fff;box-shadow:0 0 25px gold;z-index:2}
+button{background:gold;color:#000;border:0;padding:18px 45px;font-size:24px;font-weight:bold;border-radius:40px;cursor:pointer;box-shadow:0 0 20px gold}
+button:disabled{background:#555;color:#aaa;box-shadow:none}
+#musica{background:#222;color:gold;border:2px solid gold;padding:10px 25px;font-size:16px;margin-bottom:10px;box-shadow:none}
 #resultado{font-size:24px;margin:25px 10px;min-height:80px;font-weight:bold}
 #intentos{font-size:20px;color:gold;font-weight:bold}
 .whatsapp{display:block;background:#25D366;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
@@ -33,7 +39,7 @@ button:disabled{background:#555;color:#aaa}
 <button id="musica" onclick="toggleMusica()">Musica: APAGADA</button>
 <div id="intentos">Te quedan 5 oportunidades</div>
 <div id="flecha">&#9660;</div>
-<div id="contenedor"><div id="ruleta"></div><div id="centro">19</div></div>
+<div id="contenedor"><div id="ruleta"></div><div id="centro">19</div><div id="luces"></div></div>
 <button id="boton" onclick="girar()">GIRAR</button>
 <div id="resultado">Toca GIRAR</div>
 <p style="font-size:14px;color:#888">Jugar es gratis. 5 oportunidades.<br>Envios a toda Suiza</p>
@@ -56,11 +62,21 @@ const premios = [
 const nombres = ["la cadena","el anillo","casi","el reloj","el guillo","casi","el diecinueve","el arete"];
 const ruleta = document.getElementById("ruleta");
 const boton = document.getElementById("boton");
+const contenedor = document.getElementById("contenedor");
+const luces = document.getElementById("luces");
+for(let i=0;i<24;i++){
+  const b=document.createElement("div");
+  b.className="bombillo";
+  const a=i*15*Math.PI/180;
+  b.style.left=(160+Math.cos(a)*172)+"px";
+  b.style.top=(160+Math.sin(a)*172)+"px";
+  luces.appendChild(b);
+}
 premios.forEach((texto,i)=>{
   const div=document.createElement("div");
   div.className="numero"; div.innerHTML=texto;
   const angulo=i*45+22.5;
-  div.style.transform="rotate("+(angulo-90)+"deg) translate(105px,-50%) rotate(90deg)";
+  div.style.transform="rotate("+(angulo-90)+"deg) translate(108px,-50%) rotate(90deg)";
   ruleta.appendChild(div);
 });
 if(window.location.search.includes("reset=jefe")){
@@ -172,6 +188,7 @@ function girar(){
   if(girando||boton.disabled||ganoHasta>Date.now()) return;
   if(!musicaOn) toggleMusica();
   girando=true;boton.disabled=true;
+  contenedor.classList.add("girando");
   intentos++;localStorage.setItem("raudy_intentos",intentos);
   document.getElementById("intentos").innerHTML="Te quedan "+(MAX_INTENTOS-intentos)+" oportunidades";
   if(primeraVez){hablar("Bienvenido a Raudy Oro. Tienes cinco oportunidades. Si sale el diecinueve, tu cadena a diecinueve francos.");primeraVez=false;}
@@ -183,6 +200,7 @@ function girar(){
   ruleta.style.transform="rotate("+rotacion+"deg)";
   setTimeout(()=>{
     girando=false;
+    contenedor.classList.remove("girando");
     if(indice===6){
       ganoHasta=Date.now()+ESPERA_GANADOR;
       localStorage.setItem("raudy_ganado",ganoHasta);
