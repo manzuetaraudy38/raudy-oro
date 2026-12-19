@@ -24,6 +24,7 @@ button:disabled{background:#555;color:#aaa}
 #intentos{font-size:20px;color:gold;font-weight:bold}
 .whatsapp{display:block;background:#25D366;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
 .paypal{display:block;background:#0070BA;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
+.precio29{color:gold;font-size:42px}
 </style>
 </head>
 <body>
@@ -39,6 +40,7 @@ button:disabled{background:#555;color:#aaa}
 <script>
 const MI_WHATSAPP = "41767574050";
 const MI_PAYPAL = "https://www.paypal.me/RaudyManzueta/19CHF";
+const MI_PAYPAL_29 = "https://www.paypal.me/RaudyManzueta/29CHF";
 const MAX_INTENTOS = 5;
 const ESPERA = 5 * 60 * 1000;
 const ESPERA_GANADOR = 30 * 60 * 1000;
@@ -67,6 +69,12 @@ function botonesGanador(){
   return "<a class='paypal' href='"+MI_PAYPAL+"' target='_blank'>Pagar 19 CHF con PayPal</a>" +
          "<a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Enviar comprobante por WhatsApp</a>";
 }
+function botonesConsolacion(){
+  const mensaje=encodeURIComponent("Hola, no gane en la ruleta de Raudy Oro, quiero mi cadena a 29 CHF");
+  return "<br>No salio el 19<br>Pero solo por hoy tu cadena te queda a<br><span class='precio29'>29 CHF</span>" +
+         "<a class='paypal' href='"+MI_PAYPAL_29+"' target='_blank'>Pagar 29 CHF con PayPal</a>" +
+         "<a class='whatsapp' href='https://wa.me/"+MI_WHATSAPP+"?text="+mensaje+"'>Pedir por WhatsApp</a>";
+}
 function actualizar(){
   const ahora=Date.now();
   if(ganoHasta>ahora){
@@ -91,7 +99,7 @@ function actualizar(){
     const falta=Math.ceil((bloqueoHasta-ahora)/1000);
     const min=Math.floor(falta/60), seg=falta%60;
     document.getElementById("intentos").innerHTML="Se acabaron tus 5 oportunidades";
-    document.getElementById("resultado").innerHTML="Espera: "+min+":"+(seg<10?"0":"")+seg+"<br>y tienes 5 oportunidades mas";
+    document.getElementById("resultado").innerHTML=botonesConsolacion()+"<br>O espera: "+min+":"+(seg<10?"0":"")+seg+"<br>y tienes 5 oportunidades mas";
     boton.textContent="ESPERA";
     if(!reloj) reloj=setInterval(actualizar,1000);
   } else {
@@ -178,7 +186,7 @@ function girar(){
       if(intentos>=MAX_INTENTOS){
         bloqueoHasta=Date.now()+ESPERA;
         localStorage.setItem("raudy_bloqueo",bloqueoHasta);
-        setTimeout(()=>hablar("Se acabaron tus cinco oportunidades. Espera cinco minutos y tienes cinco mas."),1500);
+        setTimeout(()=>hablar("Se acabaron tus cinco oportunidades. No salio el diecinueve, pero solo por hoy tu cadena te queda a veintinueve francos. Pidela por WhatsApp o espera cinco minutos y tienes cinco oportunidades mas."),1500);
       }
       actualizar();
     }
