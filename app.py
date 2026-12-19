@@ -31,6 +31,7 @@ button:disabled{background:#555;color:#aaa;box-shadow:none}
 #intentos{font-size:20px;color:gold;font-weight:bold}
 .whatsapp{display:block;background:#25D366;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
 .paypal{display:block;background:#0070BA;color:#fff;text-decoration:none;padding:16px 28px;border-radius:35px;font-size:20px;margin:12px auto;max-width:320px}
+.papelito{position:fixed;top:-20px;z-index:9999;pointer-events:none;border-radius:2px}
 </style>
 </head>
 <body>
@@ -79,6 +80,24 @@ premios.forEach((texto,i)=>{
   div.style.transform="rotate("+(angulo-90)+"deg) translate(108px,-50%) rotate(90deg)";
   ruleta.appendChild(div);
 });
+function confeti(){
+  const colores=["#ff3b30","gold","#2ecc71","#3498db","#e84393","#ffffff"];
+  for(let i=0;i<150;i++){
+    const p=document.createElement("div");
+    p.className="papelito";
+    const tam=7+Math.random()*8;
+    p.style.width=tam+"px";
+    p.style.height=(tam*0.5)+"px";
+    p.style.left=(Math.random()*100)+"vw";
+    p.style.background=colores[Math.floor(Math.random()*colores.length)];
+    document.body.appendChild(p);
+    const caida=p.animate([
+      {transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:"translate("+((Math.random()-0.5)*220)+"px,110vh) rotate("+(540+Math.random()*720)+"deg)",opacity:0.9}
+    ],{duration:2600+Math.random()*1800,delay:Math.random()*600,easing:"cubic-bezier(.2,.7,.4,1)"});
+    caida.onfinish=()=>p.remove();
+  }
+}
 if(window.location.search.includes("reset=jefe")){
   localStorage.removeItem("raudy_intentos");
   localStorage.removeItem("raudy_bloqueo");
@@ -205,6 +224,8 @@ function girar(){
       ganoHasta=Date.now()+ESPERA_GANADOR;
       localStorage.setItem("raudy_ganado",ganoHasta);
       sonidoGana();
+      confeti();
+      setTimeout(confeti,900);
       hablar("Ganaste. Salio el diecinueve. Tu cadena a diecinueve francos en vez de treinta y nueve. Paga con PayPal y enviame el comprobante por WhatsApp. En treinta minutos puedes ganar otra vez.");
       actualizar();
     } else {
