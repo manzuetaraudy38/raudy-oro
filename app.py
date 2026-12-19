@@ -48,7 +48,7 @@ const premios = [
   "<span>&#128141;</span>ANILLO",
   "<span>&#128293;</span>CASI",
   "<span>&#8986;</span>RELOJ",
-  "<span>&#128�;</span>GUILLO",
+  "<span>&#128255;</span>GUILLO",
   "<span>&#128293;</span>CASI",
   "<span>&#127942;</span>19 GANA",
   "<span>&#128142;</span>ARETE"
